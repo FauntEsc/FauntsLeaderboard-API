@@ -1,0 +1,275 @@
+import { ImageResponse } from '@vercel/og';
+
+export const config = {
+  runtime: 'edge',
+};
+
+export default async function handler(req) {
+  if (req.method !== 'POST') {
+    return new Response('Method Not Allowed', { status: 405 });
+  }
+
+  try {
+    const body = await req.json();
+    const { webhook_url, message_id, players, server_name, season_name } = body;
+
+    if (!webhook_url || !players) {
+      return new Response('Missing webhook_url or players', { status: 400 });
+    }
+
+    // Fetch Steam Avatars
+    const steamApiKey = "53A830B2B43756B523761DA71FE0BA30";
+    const steamIds = players.map(p => p.SteamID).filter(id => id).join(',');
+    let avatarMap = {};
+    if (steamIds.length > 0) {
+      try {
+        const steamRes = await fetch(`http://api.steampowered.com/ISteamUser/GetPlayerSummaries/v0002/?key=${steamApiKey}&steamids=${steamIds}`);
+        const steamJson = await steamRes.json();
+        if (steamJson && steamJson.response && steamJson.response.players) {
+          steamJson.response.players.forEach(p => {
+            avatarMap[p.steamid] = p.avatarfull;
+          });
+        }
+      } catch (e) {
+        console.error("Steam API Error:", e);
+      }
+    }
+
+    const rowHeight = 65;
+    const headerHeight = 150;
+    const tableHeaderHeight = 50;
+    const padding = 96; // 48px top + 48px bottom
+    const totalHeight = headerHeight + tableHeaderHeight + (players.length * rowHeight) + padding;
+    const width = 1200;
+
+    const imgResponse = new ImageResponse(
+      (
+        <div style={{ 
+          display: 'flex', 
+          flexDirection: 'column', 
+          width: width, 
+          height: totalHeight, 
+          backgroundColor: '#080b0d', 
+          color: '#f0f2f2', 
+          padding: '48px', 
+          fontFamily: 'sans-serif' 
+        }}>
+          
+          <div style={{ 
+            display: 'flex', 
+            flexDirection: 'column', 
+            backgroundColor: 'rgba(17, 21, 24, 0.96)', 
+            border: '1px solid rgba(255, 255, 255, 0.13)' 
+          }}>
+            
+            {/* Header */}
+            <div style={{ 
+              display: 'flex', 
+              justifyContent: 'space-between', 
+              alignItems: 'center', 
+              padding: '34px 38px 28px', 
+              borderBottom: '1px solid rgba(255, 255, 255, 0.075)', 
+              backgroundColor: '#111518' 
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center' }}>
+                 <img src={`${new URL(req.url).origin}/logo.png`} width="80" height="80" style={{ marginRight: 25 }} />
+                 <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <h1 style={{ margin: 0, fontSize: 36, fontWeight: 700, letterSpacing: '0.025em', textTransform: 'uppercase' }}>
+                       {server_name || "PLAYER LEADERBOARD"}
+                    </h1>
+                    <p style={{ margin: '10px 0 0', color: '#838d92', fontSize: 18 }}>
+                       Top survivors ranked by overall performance
+                    </p>
+                 </div>
+              </div>
+              
+              {/* Season badge */}
+              <div style={{ 
+                display: 'flex', 
+                flexDirection: 'column', 
+                borderLeft: '3px solid #c9ff4b', 
+                backgroundColor: '#171c20', 
+                padding: '12px 18px', 
+                alignItems: 'flex-end'
+              }}>
+                 <span style={{ color: '#838d92', fontSize: 14, fontWeight: 700, letterSpacing: '0.2em' }}>SEASON</span>
+                 <span style={{ color: '#c9ff4b', fontSize: 32, fontWeight: 700, marginTop: 4 }}>{season_name || "04"}</span>
+              </div>
+            </div>
+
+            {/* Table Headers */}
+            <div style={{ 
+              display: 'flex', 
+              flexDirection: 'row', 
+              backgroundColor: '#121719', 
+              borderBottom: '1px solid rgba(255, 255, 255, 0.075)', 
+              padding: '15px 18px', 
+              color: '#657076', 
+              fontSize: 14, 
+              fontWeight: 700, 
+              letterSpacing: '0.095em', 
+              textTransform: 'uppercase' 
+            }}>
+               <div style={{ width: 80, textAlign: 'center' }}>RANK</div>
+               <div style={{ flex: 3, textAlign: 'left', paddingLeft: 10 }}>PLAYER</div>
+               <div style={{ flex: 1, textAlign: 'center' }}>KILLS</div>
+               <div style={{ flex: 1, textAlign: 'center' }}>DEATHS</div>
+               <div style={{ flex: 1, textAlign: 'center' }}>K/D</div>
+               <div style={{ flex: 1, textAlign: 'center' }}>ZOMBIES</div>
+               <div style={{ flex: 1, textAlign: 'center' }}>AI</div>
+               <div style={{ flex: 1, textAlign: 'center' }}>LONGEST</div>
+               <div style={{ flex: 1.5, textAlign: 'right' }}>PLAYTIME</div>
+            </div>
+
+            {/* Player Rows */}
+            {players.map((p, i) => {
+              
+              let rowBg = i % 2 === 0 ? '#111518' : '#13181b';
+              let rankBorder = '1px solid rgba(255,255,255,0.13)';
+              let rankBg = '#0d1113';
+              let rankColor = '#8d979c';
+              
+              if (i === 0) {
+                rowBg = '#141715'; // slight gold tint
+                rankBorder = '1px solid rgba(241, 196, 90, 0.48)';
+                rankColor = '#f1c45a';
+                rankBg = 'rgba(241, 196, 90, 0.1)';
+              } else if (i === 1) {
+                rankBorder = '1px solid rgba(170, 182, 189, 0.42)';
+                rankColor = '#aab6bd';
+                rankBg = 'rgba(170, 182, 189, 0.08)';
+              } else if (i === 2) {
+                rankBorder = '1px solid rgba(199, 137, 87, 0.45)';
+                rankColor = '#c78957';
+                rankBg = 'rgba(199, 137, 87, 0.09)';
+              }
+
+              let kdColor = '#c9ff4b';
+              let kdBg = 'rgba(201, 255, 75, 0.12)';
+              const kdVal = parseFloat(p.KD);
+              if (kdVal < 1.0) {
+                kdColor = '#e78888';
+                kdBg = 'rgba(231, 136, 136, 0.1)';
+              } else if (kdVal < 2.0) {
+                kdColor = '#f2cc6b';
+                kdBg = 'rgba(242, 204, 107, 0.1)';
+              }
+
+              return (
+                <div key={i} style={{ 
+                  display: 'flex', 
+                  flexDirection: 'row', 
+                  alignItems: 'center', 
+                  backgroundColor: rowBg, 
+                  borderBottom: '1px solid rgba(255,255,255,0.075)', 
+                  padding: '10px 18px',
+                  height: rowHeight
+                }}>
+                   {/* RANK */}
+                   <div style={{ width: 80, display: 'flex', justifyContent: 'center' }}>
+                      <div style={{ 
+                        display: 'flex', 
+                        alignItems: 'center', 
+                        justifyContent: 'center', 
+                        width: 31, 
+                        height: 31, 
+                        border: rankBorder, 
+                        backgroundColor: rankBg, 
+                        color: rankColor, 
+                        fontWeight: 700 
+                      }}>
+                         {i+1}
+                      </div>
+                   </div>
+                   
+                   {/* PLAYER */}
+                    <div style={{ flex: 3, display: 'flex', alignItems: 'center', paddingLeft: 10 }}>
+                      <img 
+                        src={avatarMap[p.SteamID] || `https://ui-avatars.com/api/?name=${encodeURIComponent(p.PlayerName)}&background=random&color=fff&size=40`}
+                        width="40" height="40" 
+                        style={{ borderRadius: 4, marginRight: 15, border: '1px solid rgba(255,255,255,0.13)' }}
+                      />
+                      {/* Online indicator */}
+                      {p.IsOnline ? 
+                        <div style={{ width: 10, height: 10, backgroundColor: '#70e05e', borderRadius: '50%', marginRight: 10, boxShadow: '0 0 8px rgba(112, 224, 94, 0.7)' }}></div> : 
+                        <div style={{ width: 10, height: 10, backgroundColor: '#60686d', borderRadius: '50%', marginRight: 10 }}></div>
+                      }
+                      <div style={{ display: 'flex', flexDirection: 'column' }}>
+                         <span style={{ color: '#f0f2f2', fontSize: 18, fontWeight: 600 }}>{p.PlayerName}</span>
+                         <span style={{ color: '#838d92', fontSize: 13, marginTop: 4 }}>{p.IsOnline ? 'Online' : 'Offline'}</span>
+                      </div>
+                   </div>
+
+                   {/* KILLS */}
+                   <div style={{ flex: 1, textAlign: 'center', color: '#c5cbce', fontSize: 16, fontWeight: 600 }}>{p.Kills}</div>
+                   
+                   {/* DEATHS */}
+                   <div style={{ flex: 1, textAlign: 'center', color: '#c5cbce', fontSize: 16, fontWeight: 600 }}>{p.Deaths}</div>
+
+                   {/* K/D */}
+                   <div style={{ flex: 1, display: 'flex', justifyContent: 'center' }}>
+                      <div style={{ 
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        padding: '4px 10px', 
+                        borderRadius: 2, 
+                        backgroundColor: kdBg, 
+                        color: kdColor, 
+                        fontSize: 14, 
+                        fontWeight: 600 
+                      }}>
+                        {p.KD}
+                      </div>
+                   </div>
+
+                   {/* ZOMBIES */}
+                   <div style={{ flex: 1, textAlign: 'center', color: '#c5cbce', fontSize: 16, fontWeight: 600 }}>{p.ZombieKills}</div>
+
+                   {/* AI */}
+                   <div style={{ flex: 1, textAlign: 'center', color: '#c5cbce', fontSize: 16, fontWeight: 600 }}>{p.AIKills}</div>
+
+                   {/* LONGEST */}
+                   <div style={{ flex: 1, textAlign: 'center', color: '#c5cbce', fontSize: 16, fontWeight: 600 }}>{Math.round(p.LongestKill || 0)}m</div>
+
+                   {/* PLAYTIME */}
+                   <div style={{ flex: 1.5, textAlign: 'right', color: '#c5cbce', fontSize: 16, fontWeight: 600 }}>{p.Playtime}</div>
+                </div>
+              );
+            })}
+
+          </div>
+        </div>
+      ),
+      { width: width, height: totalHeight }
+    );
+
+    const imageBuffer = await imgResponse.arrayBuffer();
+    
+    if (message_id && message_id !== "") {
+      const parts = webhook_url.split('/');
+      const token = parts.pop();
+      const id = parts.pop();
+      fetch(`https://discord.com/api/webhooks/${id}/${token}/messages/${message_id}`, { method: 'DELETE' }).catch(() => {});
+    }
+    
+    const formData = new FormData();
+    formData.append('file', new Blob([imageBuffer], { type: 'image/png' }), 'leaderboard.png');
+    
+    const discordRes = await fetch(`${webhook_url}?wait=true`, {
+      method: 'POST',
+      body: formData
+    });
+    
+    if (!discordRes.ok) {
+       const text = await discordRes.text();
+       return new Response('Discord API Error: ' + text, { status: 500 });
+    }
+    
+    const discordJson = await discordRes.json();
+    return new Response(discordJson.id, { status: 200 });
+
+  } catch (err) {
+    return new Response(err.message, { status: 500 });
+  }
+}
