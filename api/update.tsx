@@ -73,14 +73,14 @@ export default async function handler(req) {
             }}>
               <div style={{ display: 'flex', alignItems: 'center' }}>
                  <img src={`${new URL(req.url).origin}/logo.png`} width="80" height="80" style={{ marginRight: 25 }} />
-                 <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    <h1 style={{ margin: 0, fontSize: 36, fontWeight: 700, letterSpacing: '0.025em', textTransform: 'uppercase' }}>
-                       {server_name || "PLAYER LEADERBOARD"}
-                    </h1>
-                    <p style={{ margin: '10px 0 0', color: '#838d92', fontSize: 18 }}>
-                       Top survivors ranked by overall performance
-                    </p>
-                 </div>
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                     <div style={{ margin: 0, fontSize: 36, fontWeight: 700, letterSpacing: '0.025em', textTransform: 'uppercase', display: 'flex' }}>
+                        {server_name || "PLAYER LEADERBOARD"}
+                     </div>
+                     <div style={{ marginTop: 10, color: '#838d92', fontSize: 18, display: 'flex' }}>
+                        Top survivors ranked by overall performance
+                     </div>
+                  </div>
               </div>
               
               {/* Season badge */}
