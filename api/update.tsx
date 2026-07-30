@@ -110,15 +110,15 @@ export default async function handler(req) {
               letterSpacing: '0.095em', 
               textTransform: 'uppercase' 
             }}>
-               <div style={{ width: 80, textAlign: 'center' }}>RANK</div>
-               <div style={{ flex: 3, textAlign: 'left', paddingLeft: 10 }}>PLAYER</div>
-               <div style={{ flex: 1, textAlign: 'center' }}>KILLS</div>
-               <div style={{ flex: 1, textAlign: 'center' }}>DEATHS</div>
-               <div style={{ flex: 1, textAlign: 'center' }}>K/D</div>
-               <div style={{ flex: 1, textAlign: 'center' }}>ZOMBIES</div>
-               <div style={{ flex: 1, textAlign: 'center' }}>AI</div>
-               <div style={{ flex: 1, textAlign: 'center' }}>LONGEST</div>
-               <div style={{ flex: 1.5, textAlign: 'right' }}>PLAYTIME</div>
+               <div style={{ width: 80, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>RANK</div>
+               <div style={{ flex: 3, display: 'flex', alignItems: 'center', paddingLeft: 10 }}>PLAYER</div>
+               <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>KILLS</div>
+               <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>DEATHS</div>
+               <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>K/D</div>
+               <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>ZOMBIES</div>
+               <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>AI</div>
+               <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>LONGEST</div>
+               <div style={{ flex: 1.5, display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>PLAYTIME</div>
             </div>
 
             {/* Player Rows */}
@@ -201,10 +201,10 @@ export default async function handler(req) {
                    </div>
 
                    {/* KILLS */}
-                   <div style={{ flex: 1, textAlign: 'center', color: '#c5cbce', fontSize: 16, fontWeight: 600 }}>{p.Kills}</div>
+                   <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#c5cbce', fontSize: 16, fontWeight: 600 }}>{p.Kills}</div>
                    
                    {/* DEATHS */}
-                   <div style={{ flex: 1, textAlign: 'center', color: '#c5cbce', fontSize: 16, fontWeight: 600 }}>{p.Deaths}</div>
+                   <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#c5cbce', fontSize: 16, fontWeight: 600 }}>{p.Deaths}</div>
 
                    {/* K/D */}
                    <div style={{ flex: 1, display: 'flex', justifyContent: 'center' }}>
@@ -224,16 +224,16 @@ export default async function handler(req) {
                    </div>
 
                    {/* ZOMBIES */}
-                   <div style={{ flex: 1, textAlign: 'center', color: '#c5cbce', fontSize: 16, fontWeight: 600 }}>{p.ZombieKills}</div>
+                   <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#c5cbce', fontSize: 16, fontWeight: 600 }}>{p.ZombieKills}</div>
 
                    {/* AI */}
-                   <div style={{ flex: 1, textAlign: 'center', color: '#c5cbce', fontSize: 16, fontWeight: 600 }}>{p.AIKills}</div>
+                   <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#c5cbce', fontSize: 16, fontWeight: 600 }}>{p.AIKills}</div>
 
-                   {/* LONGEST */}
-                   <div style={{ flex: 1, textAlign: 'center', color: '#c5cbce', fontSize: 16, fontWeight: 600 }}>{Math.round(p.LongestKill || 0)}m</div>
+                   {/* LONGEST - joined as single string to avoid two child nodes */}
+                   <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#c5cbce', fontSize: 16, fontWeight: 600 }}>{`${Math.round(p.LongestKill || 0)}m`}</div>
 
                    {/* PLAYTIME */}
-                   <div style={{ flex: 1.5, textAlign: 'right', color: '#c5cbce', fontSize: 16, fontWeight: 600 }}>{p.Playtime}</div>
+                   <div style={{ flex: 1.5, display: 'flex', alignItems: 'center', justifyContent: 'flex-end', color: '#c5cbce', fontSize: 16, fontWeight: 600 }}>{p.Playtime}</div>
                 </div>
               );
             })}
