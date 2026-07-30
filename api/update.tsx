@@ -35,12 +35,12 @@ export default async function handler(req) {
       }
     }
 
-    const rowHeight = 75;
-    const headerHeight = 130;
-    const tableHeaderHeight = 55;
+    const rowHeight = 100;
+    const headerHeight = 180;
+    const tableHeaderHeight = 75;
     const padding = 0;
     const totalHeight = headerHeight + tableHeaderHeight + (players.length * rowHeight) + padding;
-    const width = 1000;
+    const width = 1400;
     
     // Load Inter fonts for proper weights
     const [interRegular, interBold, interExtraBold] = await Promise.all([
@@ -78,17 +78,17 @@ export default async function handler(req) {
               display: 'flex', 
               justifyContent: 'space-between', 
               alignItems: 'center', 
-              padding: '28px 38px 24px', 
+              padding: '35px 50px 30px', 
               borderBottom: '1px solid rgba(255, 255, 255, 0.06)', 
               backgroundColor: '#0d0d0d' 
             }}>
               <div style={{ display: 'flex', alignItems: 'center' }}>
-                 <img src={`${new URL(req.url).origin}/logo.png`} width="80" height="80" style={{ marginRight: 25 }} />
+                 <img src={`${new URL(req.url).origin}/logo.png`} width="100" height="100" style={{ marginRight: 35 }} />
                   <div style={{ display: 'flex', flexDirection: 'column' }}>
-                     <div style={{ margin: 0, fontSize: 36, fontWeight: 800, letterSpacing: '0.025em', textTransform: 'uppercase', display: 'flex' }}>
+                     <div style={{ margin: 0, fontSize: 46, fontWeight: 800, letterSpacing: '0.025em', textTransform: 'uppercase', display: 'flex' }}>
                         LEADERBOARD
                      </div>
-                     <div style={{ marginTop: 10, color: 'rgba(255, 255, 255, 0.7)', fontSize: 18, display: 'flex' }}>
+                     <div style={{ marginTop: 12, color: 'rgba(255, 255, 255, 0.7)', fontSize: 22, display: 'flex' }}>
                         Top survivors ranked by overall performance
                      </div>
                   </div>
@@ -98,13 +98,13 @@ export default async function handler(req) {
               <div style={{ 
                 display: 'flex', 
                 flexDirection: 'column', 
-                borderLeft: '3px solid #c9ff4b', 
+                borderLeft: '4px solid #c9ff4b', 
                 backgroundColor: '#111111', 
-                padding: '12px 18px', 
+                padding: '16px 24px', 
                 alignItems: 'flex-end'
               }}>
-                 <span style={{ color: 'rgba(255, 255, 255, 0.7)', fontSize: 14, fontWeight: 700, letterSpacing: '0.2em' }}>SEASON</span>
-                 <span style={{ color: '#c9ff4b', fontSize: 32, fontWeight: 700, marginTop: 4 }}>{season_name || "04"}</span>
+                 <span style={{ color: 'rgba(255, 255, 255, 0.7)', fontSize: 18, fontWeight: 700, letterSpacing: '0.2em' }}>SEASON</span>
+                 <span style={{ color: '#c9ff4b', fontSize: 42, fontWeight: 700, marginTop: 5 }}>{season_name || "04"}</span>
               </div>
             </div>
 
@@ -113,16 +113,16 @@ export default async function handler(req) {
               display: 'flex', 
               flexDirection: 'row', 
               backgroundColor: '#0a0a0a', 
-              borderBottom: '1px solid rgba(255, 255, 255, 0.06)', 
-              padding: '15px 18px', 
-              color: 'rgba(255, 255, 255, 0.8)', 
-              fontSize: 14, 
+              padding: '18px 50px', 
+              borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
+              color: 'rgba(255, 255, 255, 0.55)', 
+              fontSize: 18, 
               fontWeight: 700, 
               letterSpacing: '0.095em', 
               textTransform: 'uppercase' 
             }}>
-               <div style={{ width: 80, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>RANK</div>
-               <div style={{ flex: 3, display: 'flex', alignItems: 'center', paddingLeft: 10 }}>PLAYER</div>
+               <div style={{ width: 100, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>RANK</div>
+               <div style={{ flex: 3, display: 'flex', alignItems: 'center', paddingLeft: 15 }}>PLAYER</div>
                <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>KILLS</div>
                <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>DEATHS</div>
                <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>K/D</div>
@@ -175,26 +175,27 @@ export default async function handler(req) {
                   flexDirection: 'row', 
                   alignItems: 'center', 
                   backgroundColor: rowBg, 
-                  borderBottom: '1px solid rgba(255,255,255,0.06)', 
-                  padding: '10px 18px 10px 0',
+                  borderBottom: '2px solid rgba(255,255,255,0.06)', 
+                  padding: '15px 50px 15px 0',
                   height: rowHeight
                 }}>
                    {/* ACCENT BAR */}
-                   <div style={{ width: 18, display: 'flex', alignItems: 'center' }}>
-                      {accentColor !== 'transparent' && <div style={{ width: 3, height: 46, backgroundColor: accentColor, borderRadius: '0 2px 2px 0' }}></div>}
+                   <div style={{ width: 25, display: 'flex', alignItems: 'center' }}>
+                      {accentColor !== 'transparent' && <div style={{ width: 4, height: 60, backgroundColor: accentColor, borderRadius: '0 2px 2px 0' }}></div>}
                    </div>
                    
                    {/* RANK */}
-                   <div style={{ width: 80, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+                   <div style={{ width: 100, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
                       <div style={{ 
                         display: 'flex', 
                         alignItems: 'center', 
                         justifyContent: 'center', 
-                        width: 31, 
-                        height: 31, 
+                        width: 45, 
+                        height: 45, 
                         border: rankBorder, 
                         backgroundColor: rankBg, 
-                        color: rankColor, 
+                        color: rankColor,
+                        fontSize: 22,
                         fontWeight: 700 
                       }}>
                          {i+1}
@@ -202,28 +203,28 @@ export default async function handler(req) {
                    </div>
                    
                    {/* PLAYER */}
-                    <div style={{ flex: 3, display: 'flex', alignItems: 'center', paddingLeft: 10 }}>
+                    <div style={{ flex: 3, display: 'flex', alignItems: 'center', paddingLeft: 15 }}>
                       <img 
-                        src={avatarMap[p.SteamID || p.steamID || p.steamId] || `https://ui-avatars.com/api/?name=${encodeURIComponent(p.PlayerName)}&background=random&color=fff&size=40`}
-                        width="40" height="40" 
-                        style={{ borderRadius: 4, marginRight: 15, border: '1px solid rgba(255,255,255,0.13)' }}
+                        src={avatarMap[p.SteamID || p.steamID || p.steamId] || `https://ui-avatars.com/api/?name=${encodeURIComponent(p.PlayerName)}&background=random&color=fff&size=60`}
+                        width="60" height="60" 
+                        style={{ borderRadius: 6, marginRight: 22, border: '1px solid rgba(255,255,255,0.13)' }}
                       />
                       {/* Online indicator */}
                       {p.IsOnline ? 
-                        <div style={{ width: 10, height: 10, backgroundColor: '#70e05e', borderRadius: '50%', marginRight: 10, boxShadow: '0 0 8px rgba(112, 224, 94, 0.7)' }}></div> : 
-                        <div style={{ width: 10, height: 10, backgroundColor: '#60686d', borderRadius: '50%', marginRight: 10 }}></div>
+                        <div style={{ width: 14, height: 14, backgroundColor: '#70e05e', borderRadius: '50%', marginRight: 15, boxShadow: '0 0 10px rgba(112, 224, 94, 0.7)' }}></div> : 
+                        <div style={{ width: 14, height: 14, backgroundColor: '#60686d', borderRadius: '50%', marginRight: 15 }}></div>
                       }
                       <div style={{ display: 'flex', flexDirection: 'column' }}>
-                         <span style={{ color: '#f0f2f2', fontSize: 18, fontWeight: 700 }}>{p.PlayerName}</span>
-                         <span style={{ color: 'rgba(255, 255, 255, 0.7)', fontSize: 13, marginTop: 4 }}>{p.IsOnline ? 'Online' : 'Offline'}</span>
+                         <span style={{ color: '#f0f2f2', fontSize: 26, fontWeight: 700 }}>{p.PlayerName}</span>
+                         <span style={{ color: 'rgba(255, 255, 255, 0.7)', fontSize: 18, marginTop: 6 }}>{p.IsOnline ? 'Online' : 'Offline'}</span>
                       </div>
                    </div>
 
                    {/* KILLS */}
-                   <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'rgba(255, 255, 255, 0.7)', fontSize: 16, fontWeight: 700 }}>{p.Kills}</div>
+                   <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'rgba(255, 255, 255, 0.7)', fontSize: 24, fontWeight: 700 }}>{p.Kills}</div>
                    
                    {/* DEATHS */}
-                   <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'rgba(255, 255, 255, 0.7)', fontSize: 16, fontWeight: 700 }}>{p.Deaths}</div>
+                   <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'rgba(255, 255, 255, 0.7)', fontSize: 24, fontWeight: 700 }}>{p.Deaths}</div>
 
                    {/* K/D */}
                    <div style={{ flex: 1, display: 'flex', justifyContent: 'center' }}>
@@ -231,11 +232,11 @@ export default async function handler(req) {
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        padding: '4px 10px', 
-                        borderRadius: 2, 
+                        padding: '6px 14px', 
+                        borderRadius: 4, 
                         backgroundColor: kdBg, 
                         color: kdColor, 
-                        fontSize: 14, 
+                        fontSize: 20, 
                         fontWeight: 700 
                       }}>
                         {p.KD}
@@ -243,16 +244,16 @@ export default async function handler(req) {
                    </div>
 
                    {/* ZOMBIES */}
-                   <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'rgba(255, 255, 255, 0.7)', fontSize: 16, fontWeight: 700 }}>{p.ZombieKills}</div>
+                   <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'rgba(255, 255, 255, 0.7)', fontSize: 24, fontWeight: 700 }}>{p.ZombieKills}</div>
 
                    {/* AI */}
-                   <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'rgba(255, 255, 255, 0.7)', fontSize: 16, fontWeight: 700 }}>{p.AIKills}</div>
+                   <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'rgba(255, 255, 255, 0.7)', fontSize: 24, fontWeight: 700 }}>{p.AIKills}</div>
 
                    {/* LONGEST - joined as single string to avoid two child nodes */}
-                   <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'rgba(255, 255, 255, 0.7)', fontSize: 16, fontWeight: 700 }}>{`${Math.round(p.LongestKill || 0)}m`}</div>
+                   <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'rgba(255, 255, 255, 0.7)', fontSize: 24, fontWeight: 700 }}>{`${Math.round(p.LongestKill || 0)}m`}</div>
 
                    {/* PLAYTIME */}
-                   <div style={{ flex: 1.5, display: 'flex', alignItems: 'center', justifyContent: 'flex-end', color: 'rgba(255, 255, 255, 0.7)', fontSize: 16, fontWeight: 700 }}>{p.Playtime}</div>
+                   <div style={{ flex: 1.5, display: 'flex', alignItems: 'center', justifyContent: 'flex-end', color: 'rgba(255, 255, 255, 0.7)', fontSize: 24, fontWeight: 700 }}>{p.Playtime}</div>
                 </div>
               );
             })}
