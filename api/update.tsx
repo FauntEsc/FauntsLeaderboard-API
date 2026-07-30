@@ -19,11 +19,11 @@ export default async function handler(req) {
 
     // Fetch Steam Avatars
     const steamApiKey = "53A830B2B43756B523761DA71FE0BA30";
-    const steamIds = players.map(p => p.SteamID).filter(id => id).join(',');
+    const steamIds = players.map(p => p.SteamID || p.steamID || p.steamId).filter(id => id).join(',');
     let avatarMap = {};
     if (steamIds.length > 0) {
       try {
-        const steamRes = await fetch(`http://api.steampowered.com/ISteamUser/GetPlayerSummaries/v0002/?key=${steamApiKey}&steamids=${steamIds}`);
+        const steamRes = await fetch(`https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v0002/?key=${steamApiKey}&steamids=${steamIds}`);
         const steamJson = await steamRes.json();
         if (steamJson && steamJson.response && steamJson.response.players) {
           steamJson.response.players.forEach(p => {
@@ -76,7 +76,7 @@ export default async function handler(req) {
                      <div style={{ margin: 0, fontSize: 36, fontWeight: 800, letterSpacing: '0.025em', textTransform: 'uppercase', display: 'flex' }}>
                         LEADERBOARD
                      </div>
-                     <div style={{ marginTop: 10, color: 'rgba(255, 255, 255, 0.5)', fontSize: 18, display: 'flex' }}>
+                     <div style={{ marginTop: 10, color: 'rgba(255, 255, 255, 0.7)', fontSize: 18, display: 'flex' }}>
                         Top survivors ranked by overall performance
                      </div>
                   </div>
@@ -91,7 +91,7 @@ export default async function handler(req) {
                 padding: '12px 18px', 
                 alignItems: 'flex-end'
               }}>
-                 <span style={{ color: 'rgba(255, 255, 255, 0.5)', fontSize: 14, fontWeight: 700, letterSpacing: '0.2em' }}>SEASON</span>
+                 <span style={{ color: 'rgba(255, 255, 255, 0.7)', fontSize: 14, fontWeight: 700, letterSpacing: '0.2em' }}>SEASON</span>
                  <span style={{ color: '#c9ff4b', fontSize: 32, fontWeight: 700, marginTop: 4 }}>{season_name || "04"}</span>
               </div>
             </div>
@@ -103,7 +103,7 @@ export default async function handler(req) {
               backgroundColor: '#0a0a0a', 
               borderBottom: '1px solid rgba(255, 255, 255, 0.06)', 
               padding: '15px 18px', 
-              color: 'rgba(255, 255, 255, 0.6)', 
+              color: 'rgba(255, 255, 255, 0.8)', 
               fontSize: 14, 
               fontWeight: 700, 
               letterSpacing: '0.095em', 
@@ -192,7 +192,7 @@ export default async function handler(req) {
                    {/* PLAYER */}
                     <div style={{ flex: 3, display: 'flex', alignItems: 'center', paddingLeft: 10 }}>
                       <img 
-                        src={avatarMap[p.SteamID] || `https://ui-avatars.com/api/?name=${encodeURIComponent(p.PlayerName)}&background=random&color=fff&size=40`}
+                        src={avatarMap[p.SteamID || p.steamID || p.steamId] || `https://ui-avatars.com/api/?name=${encodeURIComponent(p.PlayerName)}&background=random&color=fff&size=40`}
                         width="40" height="40" 
                         style={{ borderRadius: 4, marginRight: 15, border: '1px solid rgba(255,255,255,0.13)' }}
                       />
@@ -203,7 +203,7 @@ export default async function handler(req) {
                       }
                       <div style={{ display: 'flex', flexDirection: 'column' }}>
                          <span style={{ color: '#f0f2f2', fontSize: 18, fontWeight: 700 }}>{p.PlayerName}</span>
-                         <span style={{ color: 'rgba(255, 255, 255, 0.5)', fontSize: 13, marginTop: 4 }}>{p.IsOnline ? 'Online' : 'Offline'}</span>
+                         <span style={{ color: 'rgba(255, 255, 255, 0.7)', fontSize: 13, marginTop: 4 }}>{p.IsOnline ? 'Online' : 'Offline'}</span>
                       </div>
                    </div>
 
