@@ -41,6 +41,18 @@ export default async function handler(req) {
     const padding = 0;
     const totalHeight = headerHeight + tableHeaderHeight + (players.length * rowHeight) + padding;
     const width = 1000;
+    
+    // Load Inter fonts for proper weights
+    const [interRegular, interBold, interExtraBold] = await Promise.all([
+      fetch('https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-400-normal.woff').then(res => res.arrayBuffer()).catch(() => null),
+      fetch('https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-700-normal.woff').then(res => res.arrayBuffer()).catch(() => null),
+      fetch('https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-800-normal.woff').then(res => res.arrayBuffer()).catch(() => null)
+    ]);
+    
+    let fontsConfig = [];
+    if (interRegular) fontsConfig.push({ name: 'Inter', data: interRegular, weight: 400, style: 'normal' });
+    if (interBold) fontsConfig.push({ name: 'Inter', data: interBold, weight: 700, style: 'normal' });
+    if (interExtraBold) fontsConfig.push({ name: 'Inter', data: interExtraBold, weight: 800, style: 'normal' });
 
     const imgResponse = new ImageResponse(
       (
@@ -51,7 +63,7 @@ export default async function handler(req) {
           height: totalHeight, 
           backgroundColor: '#000000', 
           color: '#f0f2f2', 
-          fontFamily: 'sans-serif' 
+          fontFamily: '"Inter", sans-serif' 
         }}>
           
           <div style={{ 
@@ -248,7 +260,11 @@ export default async function handler(req) {
           </div>
         </div>
       ),
-      { width: width, height: totalHeight }
+      { 
+        width: width, 
+        height: totalHeight,
+        fonts: fontsConfig.length > 0 ? fontsConfig : undefined
+      }
     );
 
     const imageBuffer = await imgResponse.arrayBuffer();
