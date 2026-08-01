@@ -271,7 +271,13 @@ export default async function handler(req) {
     const imageBuffer = await imgResponse.arrayBuffer();
     
     const formData = new FormData();
-    formData.append('file', new Blob([imageBuffer], { type: 'image/png' }), 'leaderboard.png');
+    formData.append('payload_json', JSON.stringify({
+      attachments: [{
+        id: 0,
+        filename: "leaderboard.png"
+      }]
+    }));
+    formData.append('files[0]', new Blob([imageBuffer], { type: 'image/png' }), 'leaderboard.png');
     
     let discordRes = null;
     let isEdit = false;
