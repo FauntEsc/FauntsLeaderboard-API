@@ -270,20 +270,35 @@ export default async function handler(req) {
 
     const imageBuffer = await imgResponse.arrayBuffer();
     
+    const formData = new FormData();
+    formData.append('file', new Blob([imageBuffer], { type: 'image/png' }), 'leaderboard.png');
+    
+    let discordRes = null;
+    let isEdit = false;
+
     if (message_id && message_id !== "") {
       const parts = webhook_url.split('/');
       const token = parts.pop();
       const id = parts.pop();
-      fetch(`https://discord.com/api/webhooks/${id}/${token}/messages/${message_id}`, { method: 'DELETE' }).catch(() => {});
+      
+      // Try to edit the existing message
+      discordRes = await fetch(`https://discord.com/api/webhooks/${id}/${token}/messages/${message_id}?wait=true`, { 
+        method: 'PATCH',
+        body: formData
+      });
+      
+      if (discordRes.ok) {
+        isEdit = true;
+      }
     }
     
-    const formData = new FormData();
-    formData.append('file', new Blob([imageBuffer], { type: 'image/png' }), 'leaderboard.png');
-    
-    const discordRes = await fetch(`${webhook_url}?wait=true`, {
-      method: 'POST',
-      body: formData
-    });
+    if (!isEdit) {
+      // Fallback to POST if no message_id, or if the edit failed (e.g. 404 message not found)
+      discordRes = await fetch(`${webhook_url}?wait=true`, {
+        method: 'POST',
+        body: formData
+      });
+    }
     
     if (!discordRes.ok) {
        const text = await discordRes.text();
