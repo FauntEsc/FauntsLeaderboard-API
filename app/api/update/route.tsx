@@ -59,6 +59,10 @@ export async function POST(req) {
       resolvedAvatars[p.PlayerName] = base64Data;
     }));
 
+    // Pre-fetch logo
+    const logoUrl = `${new URL(req.url).origin}/logo.png`;
+    const logoBase64 = await fetchAvatarToBase64(logoUrl) || logoUrl;
+
     const rowHeight = 100;
     const headerHeight = 180;
     const tableHeaderHeight = 75;
@@ -107,7 +111,7 @@ export async function POST(req) {
               backgroundColor: '#0d0d0d' 
             }}>
               <div style={{ display: 'flex', alignItems: 'center' }}>
-                 <img src={`${new URL(req.url).origin}/logo.png`} width="100" height="100" style={{ marginRight: 35 }} />
+                 <img src={logoBase64} width="100" height="100" style={{ display: 'flex', marginRight: 35 }} />
                   <div style={{ display: 'flex', flexDirection: 'column' }}>
                      <div style={{ margin: 0, fontSize: 46, fontWeight: 800, letterSpacing: '0.025em', textTransform: 'uppercase', display: 'flex' }}>
                         LEADERBOARD
