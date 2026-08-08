@@ -15,20 +15,49 @@ export async function POST(req) {
     // Fetch Steam Avatars
     const steamApiKey = "53A830B2B43756B523761DA71FE0BA30";
     const steamIds = players.map(p => p.SteamID || p.steamID || p.steamId).filter(id => id).join(',');
-    let avatarMap = {};
+    let steamAvatarMap = {};
     if (steamIds.length > 0) {
       try {
         const steamRes = await fetch(`https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v0002/?key=${steamApiKey}&steamids=${steamIds}`);
         const steamJson = await steamRes.json();
         if (steamJson && steamJson.response && steamJson.response.players) {
           steamJson.response.players.forEach(p => {
-            avatarMap[p.steamid] = p.avatarfull;
+            steamAvatarMap[p.steamid] = p.avatarfull;
           });
         }
       } catch (e) {
         console.error("Steam API Error:", e);
       }
     }
+
+    // Pre-fetch avatars to base64 Data URIs (Fix for Netlify Edge Satori)
+    const fetchAvatarToBase64 = async (url) => {
+      try {
+        const res = await fetch(url);
+        if (!res.ok) return null;
+        const arrayBuffer = await res.arrayBuffer();
+        const bytes = new Uint8Array(arrayBuffer);
+        let binary = '';
+        for (let i = 0; i < bytes.byteLength; i++) {
+            binary += String.fromCharCode(bytes[i]);
+        }
+        const base64 = btoa(binary);
+        const mimeType = res.headers.get('content-type') || 'image/png';
+        return `data:${mimeType};base64,${base64}`;
+      } catch (e) {
+        return null;
+      }
+    };
+
+    let resolvedAvatars = {};
+    await Promise.all(players.map(async (p) => {
+      const steamId = p.SteamID || p.steamID || p.steamId;
+      const steamUrl = steamAvatarMap[steamId];
+      const uiUrl = `https://ui-avatars.com/api/?name=${encodeURIComponent(p.PlayerName)}&background=random&color=fff&size=60`;
+      const urlToFetch = steamUrl || uiUrl;
+      const base64Data = await fetchAvatarToBase64(urlToFetch);
+      resolvedAvatars[p.PlayerName] = base64Data;
+    }));
 
     const rowHeight = 100;
     const headerHeight = 180;
@@ -200,9 +229,9 @@ export async function POST(req) {
                    {/* PLAYER */}
                     <div style={{ flex: 3, display: 'flex', alignItems: 'center', paddingLeft: 15 }}>
                       <img 
-                        src={avatarMap[p.SteamID || p.steamID || p.steamId] || `https://ui-avatars.com/api/?name=${encodeURIComponent(p.PlayerName)}&background=random&color=fff&size=60`}
+                        src={resolvedAvatars[p.PlayerName] || `https://ui-avatars.com/api/?name=${encodeURIComponent(p.PlayerName)}&background=random&color=fff&size=60`}
                         width="60" height="60" 
-                        style={{ borderRadius: 6, marginRight: 22, border: '1px solid rgba(255,255,255,0.13)' }}
+                        style={{ display: 'flex', borderRadius: 6, marginRight: 22, border: '1px solid rgba(255,255,255,0.13)' }}
                       />
                       {/* Online indicator */}
                       {p.IsOnline ? 
