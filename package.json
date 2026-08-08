@@ -13,6 +13,7 @@
     "react-dom": "^18.2.0"
   },
   "devDependencies": {
+    "@types/node": "latest",
     "@types/react": "^18.2.0",
     "typescript": "^5.0.0"
   }
