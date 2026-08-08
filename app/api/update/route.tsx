@@ -111,7 +111,7 @@ export async function POST(req) {
               backgroundColor: '#0d0d0d' 
             }}>
               <div style={{ display: 'flex', alignItems: 'center' }}>
-                 <img src={logoBase64} width="100" height="100" style={{ display: 'flex', marginRight: 35 }} />
+                 <img src={logoBase64} width={100} height={100} style={{ display: 'flex', marginRight: 35 }} />
                   <div style={{ display: 'flex', flexDirection: 'column' }}>
                      <div style={{ margin: 0, fontSize: 46, fontWeight: 800, letterSpacing: '0.025em', textTransform: 'uppercase', display: 'flex' }}>
                         LEADERBOARD
@@ -234,7 +234,7 @@ export async function POST(req) {
                     <div style={{ flex: 3, display: 'flex', alignItems: 'center', paddingLeft: 15 }}>
                       <img 
                         src={resolvedAvatars[p.PlayerName] || `https://ui-avatars.com/api/?name=${encodeURIComponent(p.PlayerName)}&background=random&color=fff&size=60`}
-                        width="60" height="60" 
+                        width={60} height={60} 
                         style={{ display: 'flex', borderRadius: 6, marginRight: 22, border: '1px solid rgba(255,255,255,0.13)' }}
                       />
                       {/* Online indicator */}
