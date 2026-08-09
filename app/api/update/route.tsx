@@ -38,8 +38,10 @@ export async function POST(req) {
         const arrayBuffer = await res.arrayBuffer();
         const bytes = new Uint8Array(arrayBuffer);
         let binary = '';
-        for (let i = 0; i < bytes.byteLength; i++) {
-            binary += String.fromCharCode(bytes[i]);
+        // Process in chunks to avoid maximum call stack size while being extremely fast
+        const chunkSize = 8192;
+        for (let i = 0; i < bytes.length; i += chunkSize) {
+            binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
         }
         const base64 = btoa(binary);
         const mimeType = res.headers.get('content-type') || 'image/png';
@@ -49,8 +51,9 @@ export async function POST(req) {
       }
     };
 
+    const topPlayers = players.slice(0, 10);
     let resolvedAvatars = {};
-    await Promise.all(players.map(async (p) => {
+    await Promise.all(topPlayers.map(async (p) => {
       const steamId = p.SteamID || p.steamID || p.steamId;
       const steamUrl = steamAvatarMap[steamId];
       const uiUrl = `https://ui-avatars.com/api/?name=${encodeURIComponent(p.PlayerName)}&background=random&color=fff&size=60`;
@@ -67,7 +70,7 @@ export async function POST(req) {
     const headerHeight = 180;
     const tableHeaderHeight = 75;
     const padding = 0;
-    const totalHeight = headerHeight + tableHeaderHeight + (players.length * rowHeight) + padding;
+    const totalHeight = headerHeight + tableHeaderHeight + (topPlayers.length * rowHeight) + padding;
     const width = 1400;
     
     // Load Inter fonts for proper weights
@@ -161,7 +164,7 @@ export async function POST(req) {
             </div>
 
             {/* Player Rows */}
-            {players.map((p, i) => {
+            {topPlayers.map((p, i) => {
               
               let rowBg = '#0f0f0f';
               let rankBorder = '1px solid rgba(255,255,255,0.08)';
