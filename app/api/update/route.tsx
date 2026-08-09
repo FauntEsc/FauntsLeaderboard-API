@@ -1,6 +1,6 @@
 import { ImageResponse } from '@vercel/og';
 
-export const runtime = 'edge';
+export const runtime = 'nodejs';
 
 export async function POST(req) {
 
@@ -62,9 +62,14 @@ export async function POST(req) {
       resolvedAvatars[p.PlayerName] = base64Data;
     }));
 
-    // Pre-fetch logo
-    const logoUrl = `${new URL(req.url).origin}/logo.png`;
-    const logoBase64 = await fetchAvatarToBase64(logoUrl) || logoUrl;
+    // Pre-fetch logo - use the API's own URL origin to get the logo
+    const reqOrigin = new URL(req.url).origin;
+    const logoUrl = `${reqOrigin}/logo.png`;
+    let logoBase64 = await fetchAvatarToBase64(logoUrl);
+    // Fallback: if logo fails (e.g. wrong root dir), use a transparent 1x1 pixel
+    if (!logoBase64) {
+      logoBase64 = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
+    }
 
     const rowHeight = 100;
     const headerHeight = 180;
