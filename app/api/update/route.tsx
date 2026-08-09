@@ -236,7 +236,7 @@ export async function POST(req) {
                    {/* PLAYER */}
                     <div style={{ flex: 3, display: 'flex', alignItems: 'center', paddingLeft: 15 }}>
                       <img 
-                        src={resolvedAvatars[p.PlayerName] || `https://ui-avatars.com/api/?name=${encodeURIComponent(p.PlayerName)}&background=random&color=fff&size=60`}
+                        src={resolvedAvatars[p.PlayerName] || "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="}
                         width={60} height={60} 
                         style={{ display: 'flex', borderRadius: 6, marginRight: 22, border: '1px solid rgba(255,255,255,0.13)' }}
                       />
@@ -339,6 +339,7 @@ export async function POST(req) {
     
     if (!discordRes.ok) {
        const text = await discordRes.text();
+       console.error("DISCORD API ERROR:", text);
        return new Response('Discord API Error: ' + text, { status: 500 });
     }
     
@@ -346,6 +347,7 @@ export async function POST(req) {
     return new Response(discordJson.id, { status: 200 });
 
   } catch (err) {
+    console.error("API CRASH:", err);
     return new Response(err.message, { status: 500 });
   }
 }
